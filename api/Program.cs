@@ -12,6 +12,10 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 var cfg = builder.Configuration;
 
+// O Render informa a porta pela variável PORT; localmente vale o ASPNETCORE_URLS.
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } porta)
+    builder.WebHost.UseUrls($"http://0.0.0.0:{porta}");
+
 // Segredos vêm só de variáveis de ambiente (ou do Key Vault em produção). Nada fica no código.
 var conexao = Conexao.Montar(cfg["DATABASE_URL"] ?? cfg.GetConnectionString("Agenda"))
               ?? throw new InvalidOperationException("Defina DATABASE_URL (string de conexão do PostgreSQL).");
