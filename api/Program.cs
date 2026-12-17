@@ -91,6 +91,7 @@ static class Conexao
     public static string? Montar(string? valor)
     {
         if (string.IsNullOrWhiteSpace(valor)) return null;
+        valor = valor.Trim().Trim('"', '\'').Trim(); // aceita colado com aspas por engano
         if (!valor.StartsWith("postgres")) return valor;
         var uri = new Uri(valor);
         var userInfo = uri.UserInfo.Split(':', 2);
