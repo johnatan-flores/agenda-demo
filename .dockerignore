@@ -1,0 +1,7 @@
+**/node_modules
+**/bin
+**/obj
+**/.angular
+api/wwwroot
+.git
+.env

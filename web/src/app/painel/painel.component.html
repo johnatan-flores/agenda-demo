@@ -1,0 +1,220 @@
+<header class="barra">
+  <div class="barra-in">
+    <a class="marca" routerLink="/">navalha<span>&amp;</span>flor</a>
+    <nav class="abas" aria-label="Seções do painel">
+      <button [class.on]="aba() === 'agenda'" (click)="trocarAba('agenda')">Agenda</button>
+      <button [class.on]="aba() === 'servicos'" (click)="trocarAba('servicos')">Serviços</button>
+    </nav>
+    <div class="barra-acoes">
+      <a class="btn btn-sm" routerLink="/" target="_blank">Ver site ↗</a>
+      <button class="btn btn-sm" (click)="auth.sair()">Sair</button>
+    </div>
+  </div>
+</header>
+
+<main class="painel">
+  @if (erro()) { <p class="erro" role="alert">{{ erro() }} <button class="x" (click)="erro.set(null)" aria-label="Fechar">×</button></p> }
+  @if (aviso()) { <p class="toast" role="status">{{ aviso() }}</p> }
+
+  @if (aba() === 'agenda') {
+    <section class="kpis" aria-label="Resumo do dia">
+      @if (resumo(); as r) {
+        <div class="kpi"><span>Agendados</span><strong>{{ r.agendados }}</strong></div>
+        <div class="kpi"><span>Atendidos</span><strong>{{ r.concluidos }}</strong></div>
+        <div class="kpi"><span>Faltas</span><strong [class.ruim]="r.faltas > 0">{{ r.faltas }}</strong></div>
+        <div class="kpi"><span>Previsto no dia</span><strong>{{ reais(r.previsto) }}</strong></div>
+        <div class="kpi destaque"><span>Já recebido</span><strong>{{ reais(r.realizado) }}</strong></div>
+        <div class="kpi"><span>Próximos 7 dias</span><strong>{{ r.proximos7Dias }}</strong></div>
+      }
+    </section>
+
+    <section class="controles">
+      <div class="nav-data">
+        <button class="btn btn-sm" (click)="mudarDia(-1)" aria-label="Anterior">‹</button>
+        <button class="btn btn-sm" (click)="irHoje()" [disabled]="data() === hoje && modo() === 'dia'">Hoje</button>
+        <button class="btn btn-sm" (click)="mudarDia(1)" aria-label="Próximo">›</button>
+        <h1>{{ titulo() }}</h1>
+        <label class="sr-only" for="data">Escolher data</label>
+        <input id="data" type="date" class="data" [value]="data()" (change)="escolherData($any($event.target).value)">
+      </div>
+      <div class="nav-data">
+        <select [ngModel]="filtroProf()" (ngModelChange)="filtroProf.set(+$event)" aria-label="Filtrar profissional">
+          <option [ngValue]="0">Todos os profissionais</option>
+          @for (p of agenda()?.profissionais ?? []; track p.id) { <option [ngValue]="p.id">{{ p.nome }}</option> }
+        </select>
+        <div class="seg" role="group" aria-label="Visualização">
+          <button [class.on]="modo() === 'dia'" (click)="trocarModo('dia')">Dia</button>
+          <button [class.on]="modo() === 'semana'" (click)="trocarModo('semana')">Semana</button>
+        </div>
+        <button class="btn btn-sm btn-p" (click)="abrirBloqueio()">+ Bloquear horário</button>
+      </div>
+    </section>
+
+    @if (modo() === 'dia') {
+      @if (fechado()) {
+        <p class="vazio fechado">Fechado: a navalha&amp;flor abre de terça a sábado.</p>
+      } @else if (agenda()) {
+        <div class="grade-dia" [style.--cols]="profissionaisVisiveis().length">
+          <div class="cab-vazio"></div>
+          @for (p of profissionaisVisiveis(); track p.id) {
+            <div class="cab-prof"><span class="bola" [style.background]="p.cor"></span>{{ p.nome }}<small>{{ doProfissional(p).length }}</small></div>
+          }
+          <div class="horas" [style.height.px]="alturaGrade()">
+            @for (h of horasGrade(); track h) { <span>{{ h }}</span> }
+          </div>
+          @for (p of profissionaisVisiveis(); track p.id) {
+            <div class="coluna" [style.height.px]="alturaGrade()" [style.--cor]="p.cor">
+              @for (b of bloqueiosDo(p); track b.id) {
+                <button class="bloqueio" [style.top.px]="topo(b.inicio)" [style.height.px]="altura(b.inicio, b.fim)" (click)="selecionado.set(null); novoBloqueio.set(null); bloqueioSel.set(b)">
+                  <span>{{ b.motivo }}</span><small>{{ hora(b.inicio) }}–{{ hora(b.fim) }}</small>
+                </button>
+              }
+              @for (a of doProfissional(p); track a.id) {
+                <button class="card st-{{ a.status }}" [class.curto]="altura(a.inicio, a.fim) < 40" [class.sel]="selecionado()?.id === a.id" [style.top.px]="topo(a.inicio)" [style.height.px]="altura(a.inicio, a.fim)" (click)="abrir(a)">
+                  <strong>{{ hora(a.inicio) }} · {{ a.cliente }}</strong>
+                  <span>{{ a.servico }}</span>
+                </button>
+              }
+            </div>
+          }
+          @if (linhaAgora() !== null) { <div class="agora" [style.top.px]="linhaAgora()! + 44"><span>agora</span></div> }
+        </div>
+      }
+    } @else {
+      <div class="semana">
+        @for (d of diasSemana(); track d.data) {
+          <div class="dia-col" [class.hoje]="d.data === hoje">
+            <button class="dia-cab" (click)="data.set(d.data); trocarModo('dia')">
+              <span>{{ semanaCurta(d.data) }}</span><strong>{{ diaMes(d.data) }}</strong>
+              <small>{{ d.total }} · {{ reais(d.valor) }}</small>
+            </button>
+            @for (a of d.lista; track a.id) {
+              <button class="mini st-{{ a.status }}" (click)="abrir(a)">
+                <span class="bola" [style.background]="prof(a.profissionalId)?.cor"></span>
+                <b>{{ hora(a.inicio) }}</b> {{ a.cliente }}
+              </button>
+            } @empty {
+              <p class="nada">{{ semanaCurta(d.data) === 'dom' || semanaCurta(d.data) === 'seg' ? 'Fechado' : 'Livre' }}</p>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <p class="legenda">
+      <span class="lg st-Confirmado">Confirmado</span>
+      <span class="lg st-Concluido">Atendido</span>
+      <span class="lg st-Faltou">Faltou</span>
+      <span class="lg st-Cancelado">Cancelado</span>
+      <span class="lg lg-bl">Bloqueio</span>
+    </p>
+  }
+
+  @if (aba() === 'servicos') {
+    <section class="servicos">
+      <div class="serv-topo">
+        <h1>Serviços e preços</h1>
+        <button class="btn btn-sm btn-p" (click)="editar()">+ Novo serviço</button>
+      </div>
+      <p class="sub">O que você mudar aqui aparece na hora no site de agendamento.</p>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Serviço</th><th>Categoria</th><th>Duração</th><th>Preço</th><th>No site</th><th></th></tr></thead>
+          <tbody>
+            @for (s of servicos(); track s.id) {
+              <tr [class.off]="!s.ativo">
+                <td><strong>{{ s.nome }}</strong><small>{{ s.descricao }}</small></td>
+                <td>{{ s.categoria }}</td>
+                <td>{{ s.duracaoMin }} min</td>
+                <td>{{ reais(s.preco) }}</td>
+                <td><button class="chave" [class.on]="s.ativo" role="switch" [attr.aria-checked]="s.ativo" (click)="alternarAtivo(s)" [attr.aria-label]="'Mostrar ' + s.nome + ' no site'"><span></span></button></td>
+                <td><button class="btn btn-sm" (click)="editar(s)">Editar</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <footer class="rodape-painel">
+    <span>Demonstração: os dados são fictícios e voltam ao padrão todo dia.</span>
+    <button class="btn btn-sm" (click)="reiniciar()" [disabled]="carregando()">Reiniciar demonstração</button>
+  </footer>
+</main>
+
+<!-- Gaveta lateral -->
+@if (selecionado() || bloqueioSel() || novoBloqueio() || editando()) {
+  <div class="veu" (click)="fecharGaveta(); editando.set(null)"></div>
+  <aside class="gaveta" role="dialog" aria-modal="true">
+    <button class="fechar" (click)="fecharGaveta(); editando.set(null)" aria-label="Fechar">×</button>
+
+    @if (selecionado(); as a) {
+      <span class="pill st-{{ a.status }}">{{ rotulo(a.status) }}</span>
+      <h2>{{ a.cliente }}</h2>
+      <dl class="det">
+        <div><dt>Serviço</dt><dd>{{ a.servico }}</dd></div>
+        <div><dt>Profissional</dt><dd>{{ prof(a.profissionalId)?.nome }}</dd></div>
+        <div><dt>Quando</dt><dd>{{ semanaCurta(a.inicio) }}, {{ diaMes(a.inicio) }} · {{ hora(a.inicio) }}–{{ hora(a.fim) }}</dd></div>
+        <div><dt>Valor</dt><dd>{{ reais(a.preco) }}</dd></div>
+        <div><dt>WhatsApp</dt><dd>{{ a.whatsapp }}</dd></div>
+        <div><dt>Código</dt><dd class="mono">{{ a.codigo }}</dd></div>
+      </dl>
+      <h3>Atualizar status</h3>
+      <div class="st-btns">
+        <button class="btn btn-sm" [class.btn-p]="a.status === 'Concluido'" (click)="status(a, 'Concluido')">✓ Atendido</button>
+        <button class="btn btn-sm" [class.btn-p]="a.status === 'Faltou'" (click)="status(a, 'Faltou')">Faltou</button>
+        <button class="btn btn-sm" [class.btn-p]="a.status === 'Cancelado'" (click)="status(a, 'Cancelado')">Cancelar</button>
+        @if (a.status !== 'Confirmado') { <button class="btn btn-sm" (click)="status(a, 'Confirmado')">Voltar para confirmado</button> }
+      </div>
+      <a class="btn btn-zap" [href]="whatsLink(a)" target="_blank" rel="noopener">Lembrar cliente no WhatsApp</a>
+      <p class="nota">Cancelar libera o horário na hora para outro cliente.</p>
+    }
+
+    @if (bloqueioSel(); as b) {
+      <span class="pill">Bloqueio</span>
+      <h2>{{ b.motivo }}</h2>
+      <dl class="det">
+        <div><dt>Profissional</dt><dd>{{ prof(b.profissionalId)?.nome }}</dd></div>
+        <div><dt>Quando</dt><dd>{{ diaMes(b.inicio) }} · {{ hora(b.inicio) }}–{{ hora(b.fim) }}</dd></div>
+      </dl>
+      <button class="btn" (click)="removerBloqueio(b)">Remover bloqueio</button>
+    }
+
+    @if (novoBloqueio(); as nb) {
+      <h2>Bloquear horário</h2>
+      <p class="nota">Use para almoço, folga ou compromisso. O site para de oferecer esse intervalo.</p>
+      <form class="form" (ngSubmit)="salvarBloqueio()">
+        <div class="campo"><label for="bp">Profissional</label>
+          <select id="bp" name="bp" [(ngModel)]="nb.profissionalId">
+            @for (p of agenda()?.profissionais ?? []; track p.id) { <option [ngValue]="p.id">{{ p.nome }}</option> }
+          </select>
+        </div>
+        <div class="campo"><label for="bd">Dia</label><input id="bd" name="bd" type="date" [(ngModel)]="nb.dia" required></div>
+        <div class="duas">
+          <div class="campo"><label for="bi">Das</label><input id="bi" name="bi" type="time" step="1800" [(ngModel)]="nb.inicio" required></div>
+          <div class="campo"><label for="bf">Até</label><input id="bf" name="bf" type="time" step="1800" [(ngModel)]="nb.fim" required></div>
+        </div>
+        <div class="campo"><label for="bm">Motivo</label><input id="bm" name="bm" [(ngModel)]="nb.motivo" maxlength="80" required></div>
+        <button class="btn btn-p" type="submit">Bloquear</button>
+      </form>
+    }
+
+    @if (editando(); as s) {
+      <h2>{{ s.id ? 'Editar serviço' : 'Novo serviço' }}</h2>
+      <form class="form" (ngSubmit)="salvarServico()">
+        <div class="campo"><label for="sn">Nome</label><input id="sn" name="sn" [(ngModel)]="s.nome" maxlength="60" required></div>
+        <div class="campo"><label for="sc">Categoria</label>
+          <select id="sc" name="sc" [(ngModel)]="s.categoria"><option>Cabelo</option><option>Barba</option><option>Unhas</option></select>
+        </div>
+        <div class="campo"><label for="sd">Descrição curta</label><input id="sd" name="sd" [(ngModel)]="s.descricao" maxlength="120"></div>
+        <div class="duas">
+          <div class="campo"><label for="sm">Duração (min)</label><input id="sm" name="sm" type="number" min="10" max="240" step="10" [(ngModel)]="s.duracaoMin" required></div>
+          <div class="campo"><label for="sp">Preço (R$)</label><input id="sp" name="sp" type="number" min="0" step="5" [(ngModel)]="s.preco" required></div>
+        </div>
+        <label class="check"><input type="checkbox" name="sa" [(ngModel)]="s.ativo"> Mostrar no site</label>
+        <button class="btn btn-p" type="submit">Salvar</button>
+      </form>
+    }
+  </aside>
+}

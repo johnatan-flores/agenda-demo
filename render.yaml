@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: agenda-navalha-flor
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/saude
+    envVars:
+      - key: DATABASE_URL
+        sync: false   # cole a connection string da Neon no painel do Render
+      - key: JWT_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: demo@jfstudio.com.br
+      - key: ADMIN_SENHA
+        value: demo1234

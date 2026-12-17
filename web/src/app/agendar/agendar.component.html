@@ -1,0 +1,160 @@
+<header class="topo">
+  <div class="wrap topo-in">
+    <a class="marca" routerLink="/">navalha<span>&amp;</span>flor</a>
+    <div class="topo-info">
+      <span>Ter a sáb · 9h às 21h</span>
+      <span class="ponto" aria-hidden="true">•</span>
+      <span>Vila Mariana</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="sobre">Agendamento online</p>
+    <h1>Escolha seu horário<br>em menos de <em>1 minuto</em></h1>
+    <p class="lead">Sem esperar resposta no direct: veja os horários livres de verdade e garanta o seu.</p>
+  </section>
+
+  @if (passo() < 5) {
+    <ol class="trilha" aria-label="Etapas do agendamento">
+      @for (e of ['Serviço', 'Profissional', 'Dia e horário', 'Seus dados']; track e; let i = $index) {
+        <li [class.feito]="passo() > i + 1" [class.atual]="passo() === i + 1" [attr.aria-current]="passo() === i + 1 ? 'step' : null">
+          <span class="n">{{ i + 1 }}</span><span class="t">{{ e }}</span>
+        </li>
+      }
+    </ol>
+  }
+
+  <div class="grade" id="etapa">
+    <section class="etapa">
+      @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+
+      @switch (passo()) {
+        @case (1) {
+          <h2>Qual serviço?</h2>
+          <div class="abas" role="tablist">
+            @for (c of categorias(); track c) {
+              <button role="tab" [attr.aria-selected]="categoria() === c" [class.on]="categoria() === c" (click)="categoria.set(c)">{{ c }}</button>
+            }
+          </div>
+          @if (carregando() && !servicos().length) { <p class="vazio">Carregando serviços…</p> }
+          <div class="lista">
+            @for (s of servicosDaCategoria(); track s.id) {
+              <button class="opcao" [class.sel]="servico()?.id === s.id" (click)="escolherServico(s)">
+                <span class="op-txt">
+                  <strong>{{ s.nome }}</strong>
+                  <small>{{ s.descricao }} · {{ s.duracaoMin }} min</small>
+                </span>
+                <span class="preco">{{ reais(s.preco) }}</span>
+              </button>
+            }
+          </div>
+        }
+
+        @case (2) {
+          <h2>Com quem?</h2>
+          <div class="lista">
+            @for (p of profissionais(); track p.id) {
+              <button class="opcao" [class.sel]="profissional()?.id === p.id" (click)="escolherProfissional(p)">
+                <span class="avatar" [style.background]="p.cor">{{ p.nome[0] }}</span>
+                <span class="op-txt"><strong>{{ p.nome }}</strong><small>{{ p.especialidade }}</small></span>
+                <span class="seta" aria-hidden="true">→</span>
+              </button>
+            }
+          </div>
+          <button class="btn btn-sm voltar" (click)="voltar()">← Voltar</button>
+        }
+
+        @case (3) {
+          <h2>Quando?</h2>
+          @if (!dias().length) { <p class="vazio">Buscando dias livres…</p> }
+          <div class="dias" role="listbox" aria-label="Dias">
+            @for (d of dias(); track d.data) {
+              <button role="option" class="dia" [class.on]="dia() === d.data" [disabled]="!d.livres" [attr.aria-selected]="dia() === d.data" (click)="escolherDia(d.data)">
+                <span class="sem">{{ semanaCurta(d.data) }}</span>
+                <strong>{{ diaMes(d.data) }}</strong>
+                <small>{{ d.livres ? d.livres + ' livres' : 'lotado' }}</small>
+              </button>
+            }
+          </div>
+
+          @if (dia()) {
+            @if (horarios() === null) { <p class="vazio">Carregando horários…</p> }
+            @else if (!horarios()!.length) { <p class="vazio">Sem horários livres nesse dia. Tente outro.</p> }
+            @for (g of porTurno(); track g.turno) {
+              <h3 class="turno">{{ g.turno }}</h3>
+              <div class="horas">
+                @for (h of g.lista; track h) {
+                  <button class="hora" [class.on]="horario() === h" (click)="escolherHorario(h)">{{ h }}</button>
+                }
+              </div>
+            }
+          }
+          <button class="btn btn-sm voltar" (click)="voltar()">← Voltar</button>
+        }
+
+        @case (4) {
+          <h2>Seus dados</h2>
+          <form class="form" (ngSubmit)="confirmar()" autocomplete="on">
+            <div class="campo">
+              <label for="nome">Nome</label>
+              <input id="nome" name="nome" [(ngModel)]="nome" autocomplete="given-name" maxlength="60" placeholder="Como podemos te chamar?" required>
+            </div>
+            <div class="campo">
+              <label for="whats">WhatsApp</label>
+              <input id="whats" name="whats" [(ngModel)]="whatsapp" (input)="formatarWhats()" inputmode="tel" autocomplete="tel-national" placeholder="(11) 90000-0000" required>
+            </div>
+            <p class="nota">Use dados fictícios: este é um site de demonstração.</p>
+            <div class="acoes">
+              <button type="button" class="btn" (click)="voltar()">← Voltar</button>
+              <button type="submit" class="btn btn-p" [disabled]="!dadosValidos || carregando()">
+                {{ carregando() ? 'Confirmando…' : 'Confirmar agendamento' }}
+              </button>
+            </div>
+          </form>
+        }
+
+        @case (5) {
+          @if (confirmacao(); as c) {
+            <div class="pronto">
+              <div class="check" aria-hidden="true">✓</div>
+              <h2>Horário garantido!</h2>
+              <p class="lead">{{ c.cliente }}, te esperamos {{ dataExtensa(c.inicio) }} às {{ c.inicio.slice(11, 16) }}.</p>
+              <dl class="recibo">
+                <div><dt>Serviço</dt><dd>{{ c.servico }}</dd></div>
+                <div><dt>Profissional</dt><dd>{{ c.profissional }}</dd></div>
+                <div><dt>Duração</dt><dd>{{ c.duracaoMin }} min</dd></div>
+                <div><dt>Valor</dt><dd>{{ reais(c.preco) }}</dd></div>
+                <div><dt>Código</dt><dd class="codigo">{{ c.codigo }}</dd></div>
+              </dl>
+              <div class="acoes">
+                <a class="btn btn-zap" [href]="linkWhats()" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
+                <button class="btn" (click)="novo()">Fazer outro agendamento</button>
+              </div>
+              <p class="nota">Quer ver o outro lado? Abra o <a routerLink="/painel/login">painel da recepção</a>: seu horário já está lá.</p>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    @if (passo() < 5) {
+      <aside class="resumo" aria-label="Resumo do agendamento">
+        <h3>Seu agendamento</h3>
+        <dl>
+          <div><dt>Serviço</dt><dd>{{ servico()?.nome ?? '—' }}</dd></div>
+          <div><dt>Profissional</dt><dd>{{ profissional()?.nome ?? '—' }}</dd></div>
+          <div><dt>Quando</dt><dd>{{ dia() ? diaMes(dia()!) : '—' }}{{ horario() ? ' · ' + horario() : '' }}</dd></div>
+          <div class="tot"><dt>Total</dt><dd>{{ servico() ? reais(servico()!.preco) : '—' }}</dd></div>
+        </dl>
+        <p class="pagamento">Pagamento no local: Pix, cartão ou dinheiro.</p>
+      </aside>
+    }
+  </div>
+</main>
+
+<footer class="rodape wrap">
+  <p>navalha&amp;flor é uma barbearia fictícia. Projeto de portfólio da <a href="https://johnatanflores.com.br/jf-studio/" target="_blank" rel="noopener">JF Studio</a>: sites e sistemas de agendamento para pequenos negócios.</p>
+  <a routerLink="/painel/login">Painel da recepção →</a>
+</footer>

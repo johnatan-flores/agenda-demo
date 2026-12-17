@@ -1,0 +1,15 @@
+# .NET
+api/bin/
+api/obj/
+api/wwwroot/
+# Angular
+web/node_modules/
+web/dist/
+web/.angular/
+# Segredos e locais
+.env
+*.env
+.vs/
+.vscode/
+tests/bin/
+tests/obj/

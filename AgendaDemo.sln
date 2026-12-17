@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Agenda.Api", "api\Agenda.Api.csproj", "{F3FC011D-1BF9-4D7F-86FD-4A4BF0A44355}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Agenda.Tests", "tests\Agenda.Tests.csproj", "{A9C53FD6-7207-4278-8FE4-C3641E0A9C7D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F3FC011D-1BF9-4D7F-86FD-4A4BF0A44355}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F3FC011D-1BF9-4D7F-86FD-4A4BF0A44355}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F3FC011D-1BF9-4D7F-86FD-4A4BF0A44355}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F3FC011D-1BF9-4D7F-86FD-4A4BF0A44355}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A9C53FD6-7207-4278-8FE4-C3641E0A9C7D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A9C53FD6-7207-4278-8FE4-C3641E0A9C7D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A9C53FD6-7207-4278-8FE4-C3641E0A9C7D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A9C53FD6-7207-4278-8FE4-C3641E0A9C7D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
