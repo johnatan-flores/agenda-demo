@@ -2,9 +2,11 @@
 
 Sistema de agendamento para barbearia e salão: o cliente escolhe serviço, profissional, dia e horário livre e confirma pelo WhatsApp; a recepção acompanha tudo num painel com agenda, status e faturamento do dia.
 
+> A primeira visita pode levar até 1 minuto para abrir (plano gratuito do Render "acorda" o serviço).
+
 > **Projeto de demonstração da [JF Studio](https://johnatanflores.com.br/jf-studio/).** A barbearia e todos os dados são fictícios e voltam ao padrão todo dia.
 
-**Demo:** _link do Render aqui_ · **Painel:** `/painel` · login `demo@jfstudio.com.br` / `demo1234`
+**Demo:** https://agenda-navalha-flor.onrender.com · **Painel:** https://agenda-navalha-flor.onrender.com/painel · login `demo@jfstudio.com.br` / `demo1234`
 
 ## O que ele faz
 
