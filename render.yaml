@@ -3,7 +3,7 @@ services:
     name: agenda-navalha-flor
     runtime: docker
     plan: free
-    region: oregon
+    region: virginia   # mais perto da Neon em São Paulo
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/saude
     envVars:
