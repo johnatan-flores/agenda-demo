@@ -8,6 +8,45 @@ Sistema de agendamento para barbearia e salão: o cliente escolhe serviço, prof
 
 **Demo:** https://agenda-navalha-flor.onrender.com · **Painel:** https://agenda-navalha-flor.onrender.com/painel · login `demo@jfstudio.com.br` / `demo1234`
 
+## Veja funcionando
+
+<table>
+<tr>
+<td width="34%" valign="top"><b>O cliente marca pelo celular</b><br><img src="docs/agendamento-celular.gif" alt="Cliente escolhe Corte + barba, o horário das 15:30 com o Diego, informa nome e WhatsApp e recebe a confirmação" width="100%"></td>
+<td valign="top"><b>O horário aparece no painel da recepção</b><br><img src="docs/painel-recepcao.gif" alt="Painel da recepção: a agenda do dia mostra o horário do Rafael, que é marcado como atendido; depois a visão da semana e os serviços" width="100%"></td>
+</tr>
+</table>
+
+Prefere em vídeo? [agendamento no celular (MP4)](docs/agendamento-celular.mp4) · [painel da recepção (MP4)](docs/painel-recepcao.mp4)
+
+## Telas
+
+**Agendamento online**
+
+<img src="docs/01-agendamento.webp" alt="Página de agendamento no computador, com etapas e resumo ao lado" width="100%">
+
+<table>
+<tr>
+<td align="center"><img src="docs/02-horarios-celular.webp" alt="Dias e horários livres por turno" width="240"><br>Só horários livres</td>
+<td align="center"><img src="docs/03-dados-celular.webp" alt="Nome e WhatsApp do cliente" width="240"><br>Dados do cliente</td>
+<td align="center"><img src="docs/04-confirmado-celular.webp" alt="Confirmação com código e botão do WhatsApp" width="240"><br>Horário garantido</td>
+</tr>
+</table>
+
+**Painel da recepção**
+
+<img src="docs/05-painel-dia.webp" alt="Agenda do dia em colunas por profissional, com resumo de agendados e faturamento" width="100%">
+
+<table>
+<tr>
+<td><img src="docs/06-painel-detalhe.webp" alt="Detalhe do agendamento com status e lembrete no WhatsApp" width="100%"><br>Status e lembrete no WhatsApp</td>
+<td><img src="docs/07-painel-semana.webp" alt="Visão dos próximos 7 dias" width="100%"><br>Visão da semana</td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/08-painel-servicos.webp" alt="Cadastro de serviços e preços" width="100%"><br>Serviços e preços</td>
+</tr>
+</table>
+
 ## O que ele faz
 
 **Para o cliente**
